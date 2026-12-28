@@ -100,13 +100,19 @@ export function tickStage(s,dt,note){
  run.won=!s.outside&&amount>=run.level.goal&&(i<4||run.count>=(i===5?10:8))
  return run.won||run.remaining===0
 }
+let lastSec=-1,lastAmount="",lastProgress=-1
 export function stageHud(s){
  const i=run.i
  if(i===6)return
  let sec=Math.ceil(run.remaining)
+ if(sec!==lastSec){
+ lastSec=sec
  $('timer').textContent=sec+' ث'
  $('timer').style.color=sec<=6?'#ff856d':'#ffda4b'
+ }
  let a=[Math.floor(s.score),run.count,run.longest,run.dist,Math.floor(s.score),Math.floor(s.score)][i]
- $('statusBar').style.width=(Math.min(1,a/run.level.goal,i>=4?run.count/(i===5?10:8):1)*100)+'%'
- $('amount').textContent=i>=4?Math.floor(s.score)+' / '+run.level.goal+'   ·   '+run.count+' / '+(i===5?10:8):(i===2?a.toFixed(1):a)+' / '+run.level.goal
+ const progress=Math.min(1,a/run.level.goal,i>=4?run.count/(i===5?10:8):1)*100
+ if(progress!==lastProgress){lastProgress=progress;$('statusBar').style.width=progress+'%'}
+ const text=i>=4?Math.floor(s.score)+' / '+run.level.goal+'   ·   '+run.count+' / '+(i===5?10:8):(i===2?a.toFixed(1):a)+' / '+run.level.goal
+ if(text!==lastAmount){lastAmount=text;$('amount').textContent=text}
 }

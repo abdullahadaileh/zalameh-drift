@@ -1,6 +1,6 @@
 const fs=require('fs'),{chromium}=require('playwright-core'),assert=require('node:assert')
 const http=require('http')
-const files=require('fflate').unzipSync(fs.readFileSync('outputs/Zalameh-Drift-WebLens-v11.zip'))
+const files=require('fflate').unzipSync(fs.readFileSync('outputs/Zalameh-Drift-WebLens-v12.zip'))
 let server=http.createServer((req,res)=>{
  const f=req.url.slice(1)||'index.html'
  if(!Object.hasOwn(files,f)){res.writeHead(204);res.end();return}
@@ -21,6 +21,23 @@ p.setDefaultTimeout(90000)
 await p.waitForSelector('#load',{state:'hidden'})
 const snap=async name=>{await p.waitForTimeout(200);await p.screenshot({path:'test'+Number(compat)+name+'.jpg',quality:92});console.log(name)}
 await p.waitForTimeout(2450)
+if(process.argv.includes('--fleet')){
+ await p.setViewportSize({width:844,height:390})
+ await p.tap('#pit')
+ assert.equal(await p.locator('#cars button').count(),12)
+ for(let id=0;id<12;id++){
+ await p.locator('#cars button').nth(id).tap()
+ await p.waitForFunction(id=>document.getElementById('page').textContent.startsWith(String(id+1).padStart(2,'0')),id)
+ await snap('fleet'+id)
+ }
+ await p.tap('#audition')
+ await p.waitForTimeout(500)
+ await p.tap('#apply')
+ await p.tap('#cam')
+ await snap('J79Inside')
+ assert.equal(errors.length,0)
+ await p.close();continue
+}
 if(process.argv.includes('--amman')){
  await p.setViewportSize({width:844,height:390})
  await p.tap('#pause');await p.locator('#maps button').first().tap();await snap('lowAmman')
@@ -81,6 +98,6 @@ await press('gas');await p.waitForFunction(()=>Number(document.getElementById('s
 assert.equal(errors.length,0)
 await p.close()
 }
-console.log(process.argv.includes('--amman')?'Amman touch tests passed on WebGL and fallback.':'Passed WebGL and fallback touch, garage, pause and score checks.')
+console.log(process.argv.includes('--fleet')?'12 cars selected in WebGL and compatibility mode.':process.argv.includes('--amman')?'Amman touch tests passed on WebGL and fallback.':'Passed WebGL and fallback touch, garage, pause and score checks.')
 }finally{await b.close();server.close()}
 })()

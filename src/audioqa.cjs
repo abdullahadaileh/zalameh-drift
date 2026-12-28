@@ -3,7 +3,7 @@ const data=fs.readFileSync('engines.bin').toString('base64')
 const code=require('esbuild').buildSync({stdin:{resolveDir:__dirname,contents:`
 import {recordings,mixer} from './engine.js'
 window.run=async id=>{
- let red=[6900,7850,4600,6400,6100,9000,7200][id],idle=[850,955,780,790,840,930,800][id]
+ let red=[6900,7850,4600,6400,6100,9000,7200,7700,6450,7200,6050,5400][id],idle=[850,955,780,790,840,930,800,865,720,800,660,790][id]
  let ctx=new OfflineAudioContext(1,24000*5,24000),g=ctx.createGain();g.connect(ctx.destination);g.gain.value=.54
  let mix=mixer(ctx,g,await recordings())
  for(let i=0;i<300;i++){
@@ -20,13 +20,14 @@ window.run=async id=>{
 try{let p=await b.newPage()
 await p.setContent('<script id="motors" type="application/octet-stream">'+data+'</script><script>'+code+'</script>')
 let raw=[]
-for(let i=0;i<7;i++){
+for(let i=0;i<12;i++){
  const a=await p.evaluate(i=>run(i),i)
  console.log(i,Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length).toFixed(0),a.filter(x=>Math.abs(x)===32767).length)
  raw.push(Buffer.from(new Int16Array(a).buffer))
 }
-fs.writeFileSync('demo.raw',Buffer.concat(raw))
+fs.mkdirSync('outputs',{recursive:true});fs.writeFileSync('outputs/demo.raw',Buffer.concat(raw))
 }finally{await b.close()}
-const ff=(fs.existsSync('node_modules')?'./':'../')+'node_modules/@ffmpeg-installer/win32-x64/ffmpeg.exe'
-require('child_process').execFileSync(ff,['-loglevel','error','-y','-f','s16le','-ar','24000','-ac','1','-i','demo.raw','-b:a','128k','demo.mp3'])
+const ff=require.resolve('@ffmpeg-installer/win32-x64/ffmpeg.exe')
+require('child_process').execFileSync(ff,['-loglevel','error','-y','-f','s16le','-ar','24000','-ac','1','-i','outputs/demo.raw','-b:a','128k','outputs/demo.mp3'])
+require('child_process').execFileSync(ff,['-loglevel','error','-y','-f','s16le','-ar','24000','-ac','1','-i','outputs/demo.raw','-ss','50','-t','5','-b:a','128k','outputs/M120.mp3'])
 })()

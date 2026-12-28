@@ -1,4 +1,4 @@
-# زلمة درفت ١١ • المصادر والتراخيص
+# زلمة درفت ١٢ • المصادر والتراخيص
 
 هذه النسخة للتجربة غير التجارية. تشمل بيانات المؤلفين وتراخيصهم كما تظهر على صفحات الملفات عند التنزيل. يلزم التحقق من أذونات أصحاب الحقوق قبل أي استخدام تجاري أو نشر يتعارض مع هذه الشروط. لا تفيد الإشارة إلى الشركات المصنّعة أنها راجعت اللعبة أو تؤيّدها.
 
@@ -10,6 +10,16 @@
 - [Ford F150 Raptor](https://sketchfab.com/3d-models/ford-f150-raptor-5bde9684bf6d40e0902ee8e482ad1063) — Outlaw Games™. [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Civilian conversion of the [F-150 Raptor police cruiser](https://sketchfab.com/3d-models/ford-f150-raptor-police-2026-update-840ede58ed40499a9cf332e25129f0b2) by Vehsource / cyruxies, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - [Porsche 911 GT3 992](https://sketchfab.com/3d-models/porsche-911-gt3-593c83f3662a4a45a016f95dedd9f243) — Outlaw Games™. [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
 - [2018 BMW M5](https://sketchfab.com/3d-models/2018-bmw-m5-30fa0c4408bc43be8c3a67c51fcc6184) — Outlaw Games™. [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
+
+## إضافات الإصدار ١٢
+
+- [Mercedes 190E EVO](https://sketchfab.com/3d-models/mercedes-190e-evo-1982-3d-model-free-15e5576f4b724f2db357165caed3492b) — Betier Models. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- [1996 Mercedes-Benz E50 AMG W210](https://sketchfab.com/3d-models/1996-mercedes-benz-e50-amg-w210-77c52584d30847b3a9a62bb36167b614) — Ddiaz Design. [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+- [2014 Mercedes-Benz C63 AMG Edition 507](https://sketchfab.com/3d-models/2014-mercedes-benz-c63-amg-edition-507-f3b3da1832294845be7b05a21b5ad8fd) — Ddiaz Design. [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+- [1999 Mercedes-Benz S600](https://sketchfab.com/3d-models/1999-mercedes-benz-s600-2b61dbcce5634791a51c1986c2848853) — Res1n. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- [Toyota Land Cruiser J79 Pickup Off-Road](https://sketchfab.com/3d-models/toyota-land-cruiser-j79-pickup-off-road-353616b065af4059b6a3cb84f964a270) — DR1KING100K. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+عدّلنا أحجام المجسّمات وخاماتها وفصلنا حركة العجلات وخفّضنا عدد المثلثات وصدّرنا صورًا لوضع التوافق. أضفنا عدّادات للـS600 وخطوطًا جانبية للشاص استنادًا لصورة المستخدم. تبقى تعديلات كل مجسّم وصوره تحت الترخيص المبيّن بجانبه، بما فيه شرط المشاركة بالمثل للـE50 والـC63.
 
 ## التسجيلات المستخدمة في اللعبة ومعاينة الأصوات
 
@@ -24,6 +34,11 @@
 | 20–25 | [Raptor](https://media.ford.com/content/dam/fordmedia/North%20America/US/product/2018/f-150/18_F150.pdf#page=2) | اخترنا فئة EcoBoost V6 لأن الملف لا يحدد المحرّك. مزجنا تسجيل كايين وآخر لمحرك V6 (840305، 755999) |
 | 25–30 | [911 GT3](https://newsroom.porsche.com/en/2021/products/porsche-911-gt3-technical-fine-tuning-performance-enhancement-24111.html) | تسجيل بورش وتسجيل GT3 Cup في الدورات المرتفعة، مختلف عن نسخة الشارع (90404، 570256) |
 | 30–35 | [M5](https://www.press.bmwgroup.com/south-africa/article/attachment/T0273786EN/392645#page=1) | تسجيل M5، سنة المحرك غير موثّقة (755507) |
+| 35–40 | 190E | تقريب من 415275 مع ضبط سرعة العيّنات |
+| 40–45 | E50 | تقريب من 755507 مع تعديل ترددات الصوت المنخفضة |
+| 45–50 | C63 | تقريب من 49988 و651534 و127981 مع تشبّع أعلى |
+| 50–55 | S600 | محاكاة مؤقتة لـM120 بست نبضات في كل دورة وطبقة خافتة من 840305 و755999 |
+| 55–60 | J79 | تقريب من 840305 و755999 مع ضبط النغمة والمرشّح |
 
 - [106487 · 4banger_engine_outside_2](https://freesound.org/people/KlankOntwerp/sounds/106487/) — KlankOntwerp. [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
 - [33192 · racing honda](https://freesound.org/people/Heigh-hoo/sounds/33192/) — Heigh-hoo. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)

@@ -29,17 +29,17 @@ import {vehicle,lighting,fleet,trails} from './vehicle.js'
 const $=id=>document.getElementById(id),smooth=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt)),wrap=x=>Math.atan2(Math.sin(x),Math.cos(x))
 let canvas=$('game'),mobile=matchMedia('(pointer:coarse)').matches
 const keys={},buttons=new Map(),pointers=new Map(),keymap={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'hand',KeyN:'nitro',ShiftLeft:'nitro',ShiftRight:'nitro'}
-let paused=false,inside=false,mute=false,ready=false,started=false,time=0,toast=0,best=0
-try{best=Number(localStorage.getItem('zalameh97'))||0}catch{}
+let paused=false,inside=false,mute=false,ready=false,started=false,time=0,toast=0
+const idleRpm=[850,955,780,790,840,930,800,865,720,800,660,790]
 let audio,master,tires,wind,rush,mix
-const audioBank=recordings()
+
 function soundOn(audition=false){
  if(!audition&&(mute||paused))return
  if(audio){if(audio.state==='suspended')audio.resume();return}
  if(!window.AudioContext)return
  audio=new AudioContext()
  master=audio.createGain();master.connect(audio.destination);master.gain.value=.32
- audioBank.then(bank=>{mix=mixer(audio,master,bank);idle=0})
+ recordings().then(bank=>{mix=mixer(audio,master,bank);idle=0})
  let buf=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),d=buf.getChannelData(0)
  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1
  function hiss(freq,q){
@@ -50,17 +50,13 @@ function soundOn(audition=false){
  rush=hiss(1870,.8);tires=hiss(1410,3);wind=hiss(380,.68)
 }
 function updateAudio(rpm,v,gear){
- if(!audio)return
+ if(!audio||mute||audio.state==='suspended')return
  const t=audio.currentTime
  mix?.(s.car,rpm,fleet[s.car].rev,!!keys.gas||s.boosting||keys.brake&&s.speed<0,inside,gear)
  for(const [param,value] of [[rush.gain,s.push*.087],[tires.gain,s.skidding&&!s.sand?.41:0],[wind.gain,v*.0035],[master.gain,mute||paused?0:.54]])param.setTargetAtTime(value,t,.038)
 }
 const s={car:0,q:0,p:new V(),a:0,course:0,steering:0,speed:0,slip:0,score:0,index:0,progress:0,combo:0,grace:0,skidding:false}
 let camAngle=0,opening=1,idle=0
-function save(){
- best=Math.max(best,Math.floor(s.score))
- try{localStorage.setItem('zalameh97',best)}catch{}
-}
 function note(str){$('notice').textContent=str;toast=1.4}
 function spawn(reset=false){
  s.free=run.i===6
@@ -69,7 +65,7 @@ function spawn(reset=false){
  kia.car.rotation.set(0,0,0)
  if(!reset){effects(s,0,0,1,true);land?.lift()}
 
- if(reset){save();s.score=0;s.progress=0;s.index=run.level.start;started=false;opening=1;time=0;effects(s,0,0,1,true)}
+ if(reset){s.score=0;s.progress=0;s.index=run.level.start;started=false;opening=1;time=0;effects(s,0,0,1,true)}
  s.p.copy(at(s.index,reset?2.16:1.7));s.course=s.a=camAngle=track[s.index].a
  if(s.free&&!region&&reset){
  s.p.set(59,0,64);s.a=s.course=camAngle=pi;s.outside=true
@@ -87,7 +83,7 @@ function clearKeys(){
 }
 function pause(value){
  if(!ready||finished||garage||s.loss&&!s.ended)return
- idle=0;paused=value;clearKeys();save();$('pauseScreen').hidden=!paused;$('hud').hidden=paused
+ idle=0;paused=value;clearKeys();$('pauseScreen').hidden=!paused;$('hud').hidden=paused
  if(value){menu();$('hintTurn').hidden=true}
  if(paused&&audio)master.gain.setTargetAtTime(0,audio.currentTime,.03)
  if(!paused)soundOn()
@@ -98,6 +94,7 @@ function toggleCamera(){
 function toggleSound(){
  idle=0;mute=!mute;$('waves').setAttribute('d',mute?'M16 9L22 15M22 9L16 15':'M16 9Q19 12 16 15M19 6Q25 12 19 18')
  if(!mute)soundOn()
+ else if(master)master.gain.setTargetAtTime(0,audio.currentTime,.025)
 }
 function refresh(){
  idle=0
@@ -195,9 +192,29 @@ document.onfullscreenchange=()=>$('full').textContent=document.fullscreenElement
 $('flip').onclick=()=>$('stage').classList.toggle('flipped')
 window.oncontextmenu=e=>e.preventDefault()
 window.onblur=()=>{hush();clearKeys();if(started||audio)pause(true)}
-window.addEventListener('pagehide',()=>{clearKeys();save()})
+window.addEventListener('pagehide',()=>{clearKeys()})
 document.onvisibilitychange=()=>{if(document.hidden){pause(true);audio?.suspend()}}
 for(let i=0;i<18;i++){let bar=document.createElement('i');if(i>13)bar.className='hot';$('rpm').append(bar)}
+// Within R metres of the cached centre no point farther than nearest+2R
+// can be the closest (triangle inequality). Rebuild only when leaving that disc.
+const nearby=[],centre=new V()
+let roadRef=null
+function nearestRoad(p,prev){
+ const radius=6
+ if(roadRef!==track||centre.distanceToSquared(p)>radius*radius){
+ centre.copy(p);roadRef=track;nearby.length=0
+ let best=Infinity
+ for(let k=0;k<N;k++)best=Math.min(best,track[k].p.distanceToSquared(p))
+ const limit=(Math.sqrt(best)+2*radius+.000001)**2
+ for(let k=0;k<N;k++)if(track[k].p.distanceToSquared(p)<=limit)nearby.push(k)
+ }
+ let d=Infinity,index=prev
+ for(let i=0;i<nearby.length;i++){
+ const k=nearby[i],dist=track[k].p.distanceToSquared(p)
+ if(dist<d||(dist===d&&(k-prev+N)%N<(index-prev+N)%N)){d=dist;index=k}
+ }
+ return index
+}
 function drive(dt){
  if(s.loss){
  s.boosting=false;s.push=s.blur=0
@@ -249,12 +266,15 @@ function drive(dt){
  s.a=s.course+s.slip
  if(s.rig&&!s.inFlight)s.rig.yawRate=smooth(s.rig.yawRate,(s.a-oldHeading)/dt,10,dt)
  s.p.x+=Math.sin(s.course)*v*dt;s.p.z-=Math.cos(s.course)*v*dt
+ if(s.free&&s.outside){
+ walls(s,dt,hit)
+ s.index=nearestRoad(s.p,prev)
+ }else{
  let min=Infinity
- if(s.free&&s.outside)walls(s,dt,hit)
- const wide=s.free&&s.outside
- for(let j=wide?0:-5;j<=(wide?N-1:5);j++){
- let k=(prev+j+N)%N,d=track[k].p.distanceToSquared(s.p)
+ for(let j=-5;j<=5;j++){
+ const k=(prev+j+N)%N,d=track[k].p.distanceToSquared(s.p)
  if(d<min){min=d;s.index=k}
+ }
  }
  let d=s.index-prev;if(d>N/2)d-=N;if(d<-N/2)d+=N
  let oldLap=Math.floor(s.progress/N);s.progress+=d;if(!s.free&&Math.floor(s.progress/N)>oldLap&&s.progress>=N)note('اللفة '+(oldLap+2))
@@ -273,22 +293,29 @@ function multi(){return Math.min(5,1+Math.floor(s.combo/1.35)*.5)}
 function setText(id,value){
  if($(id).textContent!==value)$(id).textContent=value
 }
+let litBars=-1,shownFuel=-1
 function hud(dt){
  let v=Math.abs(s.speed),kph=Math.round(v*3.6),gear=1+[45,79,111,143].filter(x=>kph>=x).length
- const red=fleet[s.car].rev,atRest=[850,955,780,790,840,930,800][s.car]
+ const red=fleet[s.car].rev,atRest=idleRpm[s.car]
  const roadRPM=gear===1?kph/45*.9:.51+.4*(kph-[0,0,45,79,111,143][gear])/(gear===5?70:34)
  let rpm=clamp(Math.max(atRest,roadRPM*red)+(keys.gas||s.boosting?420:0)+Math.abs(s.slip)*1050,atRest,red)
+ s.rpm=rpm
  if(inside&&(s.car===1||s.car===2||compat)){
  $('cluster').style.setProperty('--needle',(-116+rpm*247/fleet[s.car].rev)+'deg')
  $('cluster').style.setProperty('--needle2',(-116+kph*1.2)+'deg')
  }
- $('fill').style.transform='scaleX('+s.fuel+')'
+ if(shownFuel!==s.fuel){shownFuel=s.fuel;$('fill').style.transform='scaleX('+s.fuel+')'}
  $('nitro').classList.toggle('live',s.boosting)
  $('nitro').classList.toggle('empty',s.cooldown>0)
  setText('speed',String(kph).padStart(3,'0'));setText('gear',kph<1?'ن':s.speed<0?'خ':String(gear))
  setText('score',String(Math.floor(s.score)).padStart(6,'0'))
  setText('chain',s.combo>0?'درفت  ×'+multi().toFixed(1):'')
- for(let i=0;i<18;i++)$('rpm').children[i].classList.toggle('lit',i<rpm*18/fleet[s.car].rev)
+ const count=Math.ceil(rpm*18/red)
+ if(litBars!==count){
+ const bars=$('rpm').children
+ for(let i=Math.max(0,Math.min(count,litBars));i<Math.max(count,litBars);i++)bars[i].classList.toggle('lit',i<count)
+ litBars=count
+ }
  if((toast-=dt)<0)setText('notice',!s.free&&s.outside&&!s.loss?'ارجع للمسار  '+Math.ceil(6-s.offTime):'')
  updateAudio(rpm,v,gear)
 }
@@ -312,8 +339,10 @@ function view(dt){
  rail?.update(dt,s.fall);land?.update(s,time)
  
  kia.update(dt,s,inside&&!s.loss)
- let j=s.index*step,near=Math.round((j-7)/period)*period+7
+ if(!compat&&!region){
+ const near=Math.round((s.index*step-7)/period)*period+7
  lamp.position.copy(at(near/step,-7,7.9))
+ }
  U.car.value.copy(s.p);U.dir.value.set(Math.sin(s.a),-Math.cos(s.a));s.blur=reduced?0:clamp((v-6)/35,0,1)*(.56+.33*s.push)+s.push*clamp(v/18,0,1)*.42
  U.blur.value=s.q?s.blur:0
  if(started)opening=smooth(opening,0,2.45,dt)
@@ -322,13 +351,13 @@ function view(dt){
  if(inside&&(s.car===1||s.car===2||compat))$('rim').style.transform='translateX(-50%) rotate('+(s.steering*110)+'deg)'
  if(compat){$('dash').hidden=!inside||!!s.loss;lite(canvas,s,kia,inside&&!s.loss,opening,run);return}
  if(inside&&!s.loss){
- camera.fov=portrait?88:clamp(81/aspect**.54,54,71)+(s.car===4?7:0)
+ camera.fov=portrait?88:clamp(81/aspect**.54,54,71)+(s.car===4||s.car===11?7:0)
  camera.position.set(...(fleet[s.car].eye||[-.368,[1.084,1.12,1.52][s.car],.307])).applyQuaternion(kia.car.quaternion).add(kia.car.position)
  let a=s.a-.29*s.slip
  camera.lookAt(camera.position.clone().add(new V(Math.sin(a),-.087+s.pitch*.86,-Math.cos(a))))
  }else{
  let a=camAngle+opening*(coast()?-.68:region===5?.29:portrait?.46:.485),back=new V(-Math.sin(a),0,Math.cos(a))
- let dist=(region===5?.94*opening:0)+(s.car===4?1.95:s.car===2?1.05:s.car===3?.55:0)+(portrait?6.5+(1-aspect)*2.1:6.96)+v*.035
+ let dist=(region===5?.94*opening:0)+(s.car===11?1.72:s.car===10?1.05:s.car===4?1.95:s.car===2?1.05:s.car===3?.55:0)+(portrait?6.5+(1-aspect)*2.1:6.96)+v*.035
  let climb=0
  if(s.free&&s.outside){const d=chaseDistance(s.p,back,dist);climb=(dist-d)*.52;dist=d}
  camera.fov=(portrait?66:clamp(56-4*aspect,44,52))+v*.16+(region===5?4:0)
@@ -351,8 +380,10 @@ function frame(t){
  if(paused)return
  if(s.speed===0&&!s.inFlight&&!Object.values(keys).some(Boolean)&&toast<=0)idle+=dt
  else idle=0
- if(idle>2.4&&s.fuel>=1&&!s.outside&&!coast()&&(!started||run.i===6))return
- if(idle>2.4&&coast()&&!s.outside&&(!started||run.i===6)&&t-(s.lastIdle||0)<90){time+=dt;return}
+ if(idle>2.4&&!s.loss&&(!s.outside||s.free)&&(!started||s.free)){
+ if(!coast()&&s.fuel>=1)return
+ if(coast()&&t-(s.lastIdle||0)<90){time+=dt;return}
+ }
  s.lastIdle=t
  time+=dt
  if(s.rig){
@@ -360,7 +391,7 @@ function frame(t){
  while(s.rig.remainder>=1/120){s.rig.remainder-=1/120;drive(1/120)}
  }else for(let i=0,n=Math.ceil(dt*100);i<n;i++)drive(dt/n)
  const ended=s.loss?s.fall>(s.loss==='out'?.64:1.32):started&&tickStage(s,dt,note);stageHud(s);view(dt);hud(dt);drawGame();if(ended)finish()
- if(time>1&&quality>.75){perf+=real;frames++;if(frames>55){if(perf/frames>.032){quality*=.82;resize()}perf=frames=0}}
+ if(time>1&&idle<2.4&&quality>.75){perf+=real;frames++;if(frames>55){if(perf/frames>.032){quality*=.82;resize()}perf=frames=0}}
 }
 function rebuild(index){
  if(world){
@@ -386,15 +417,15 @@ function preview(){
  if(!garage||!kia)return
  if(compat){showSprite(canvas,kia,angle);return}
  const w=$('stage').clientWidth,h=$('stage').clientHeight
- const rad=(choice===4?8.5:choice===2?7.07:choice>=3?6.83:6.14)*Math.max(1.02,2.03/(w/h))
+ const rad=(choice===11?7.95:choice===10?7.5:choice===4?8.5:choice===2?7.07:choice>=3?6.83:6.14)*Math.max(1.02,2.03/(w/h))
  camera.fov=35;camera.setViewOffset(w,h,w*.181,0,w,h)
  camera.position.set(Math.sin(angle)*rad,rad*.21+.56,Math.cos(angle)*rad)
- camera.lookAt(0,choice===4?1.02:choice===2?.89:.7,0);renderer.render(room,camera)
+ camera.lookAt(0,choice===11?1.11:choice===4?1.02:choice===2?.89:.7,0);renderer.render(room,camera)
 }
 function labels(){
  const f=fleet[choice]
  $('carName').textContent=f.name;$('year').textContent=f.year;$('desc').textContent=f.desc+(compat?' · وضع التوافق':'')
- $('page').textContent='0'+(choice+1)+' / 07'
+ $('page').textContent=String(choice+1).padStart(2,'0')+' / '+fleet.length
  $('specs').querySelectorAll('i').forEach((b,i)=>b.style.width=f.stats[i]+'%')
  for(let id of ['cars','qualities'])Array.from($(id).children).forEach((b,i)=>b.classList.toggle('chosen',i===(id==='cars'?choice:mode)))
  $('apply').textContent=choice!==s.car&&started?'تبديل وإعادة الجولة':started?'كمّل':'انطلق'
@@ -417,7 +448,7 @@ $('audition').onclick=()=>{
  if(!garage||t>=5){hush();return}
  const r=t<.49?0:t<2.39?.9*(t-.49)/1.9:t<3.6?.51+.39*(t-2.39)/1.21:.9-(t-3.6)*.68
  const red=fleet[choice].rev
- mix?.(choice,Math.max([850,955,780,790,840,930,800][choice],r*red),red,t>.49&&t<3.6,false,t<2.39?1:2)
+ mix?.(choice,Math.max(idleRpm[choice],r*red),red,t>.49&&t<3.6,false,t<2.39?1:2)
  master.gain.setTargetAtTime(.54,audio.currentTime,.034)
  testFrame=requestAnimationFrame(rev)
  }

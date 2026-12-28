@@ -40,6 +40,6 @@ console.log(i,await p.evaluate(a=>demo(...a),[i,id,q,cam]));await snap('demo'+i+
 await p.tap('#pit');await snap('garage');await p.evaluate(()=>spin(.69));await snap('rear')
 await p.tap('#apply');await p.tap('#pause');await snap('pause')
 }
-for(let id of [0,1,2,3,4,5,6])console.log(id,(await p.evaluate(id=>sim(id),id)).map((r,i)=>r[0]?'OK':[i,...r]))
+for(let id of [0,1,2,3,4,5,6,7,8,9,10,11])console.log(id,(await p.evaluate(id=>sim(id),id)).map((r,i)=>r[0]?'OK':[i,...r]))
 }finally{await b.close()}
 })()

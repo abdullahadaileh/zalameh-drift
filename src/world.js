@@ -230,7 +230,7 @@ function sign(c,w,h){
 export function landscape(scene,q){
  if(region!==4)strip(scene,[[-9.6,0],[9.6,0]],asphalt([256,512,1024][q]))
  const cube=new T.BoxGeometry(),bar=basic(0x52637b),black=basic(0x131e2d)
- const stands=[],reflect=[],bright=[],posts=[],arms=[],bulbs=[],trees=[],signs=[],bends=[],flags=[],poles=[]
+ const bright=[],posts=[],arms=[],bulbs=[],trees=[],signs=[],bends=[],flags=[],poles=[]
  const ground=basic([0x131f30,0xd8b783,0xc9ad71,0xe1d3ba,0xc27543,0xbb9a66][region])
  if(!region){
  const plateau=new T.Shape([[-1400,-1400],[-1400,1400],[1400,1400],[1400,-1400]].map(p=>new T.Vector2(...p)))
@@ -276,16 +276,14 @@ export function landscape(scene,q){
  mesh(scene,pad,asphaltCity)
  buildAmman(scene,q)
  }else if(region===5)karak(scene,q,flag);else sights(scene,q,ground)
- let tree=!region?tex(128,256,pine):null
  for(let i=0;i<N;i++){
  let a=track[i].a
- if(!region&&(q||i%3===0))for(let j=0;j<(q===2?3:2);j++){
- let side=j>1?1:-1,off=12+rnd()*30
- if(side<0 && i>80&&i<270)continue
- if(side>0 && (i<40||i>N-15||Math.sin(i*.049)>-.2))continue
- if(off<16||side<0||!ravine(i,off))continue
- let h=3+rnd()*10,w=h*(.25+rnd()*.3),p=at(i+rnd(),side*off,h*.5+(side<0?.033:-.55)*(off-9)-.4)
+ if(!region&&q===2&&i>=40&&i<=N-15&&Math.sin(i*.049)<=-.2){
+ let off=12+rnd()*30
+ if(off>=16&&ravine(i,off)){
+ let h=3+rnd()*10,w=h*(.25+rnd()*.3),p=at(i+rnd(),off,h*.5-.55*(off-9)-.4)
  trees.push([p,a,w,h,1],[p,a+pi*.5,w,h,1])
+ }
  }
  let delta=track[(i+7)%N].a-a
  if(i%5==0&&Math.abs(Math.sin(delta))>.16){
@@ -318,15 +316,18 @@ export function landscape(scene,q){
  inst(scene,plane,basic(0xffffff,{map:tex(1024,410,sign),side:T.DoubleSide}),signs)
  inst(scene,plane,basic(0xffffff,{map:tex(128,128,(c,w,h)=>{c.fillStyle='#ffb622';c.fillRect(0,0,w,h);c.fillStyle='#111622';c.beginPath();c.moveTo(8,64);c.lineTo(61,0);c.lineTo(119,0);c.lineTo(66,64);c.lineTo(119,128);c.lineTo(61,128);c.fill()}),side:T.DoubleSide}),bends.filter(b=>b[2]>0))
  inst(scene,plane,basic(0xffffff,{map:tex(128,128,(c)=>{c.fillStyle='#ffb622';c.fillRect(0,0,128,128);c.strokeStyle='#111622';c.lineWidth=44;c.beginPath();c.moveTo(28,-10);c.lineTo(96,64);c.lineTo(28,138);c.stroke()}),side:T.DoubleSide}),bends.filter(b=>b[2]<0).map(([p,a])=>[p,a,.94,1,1]))
- const foliage=basic(0xffffff,{map:tree,alphaTest:.47,side:T.DoubleSide})
+ if(trees.length){
+ const foliage=basic(0xffffff,{map:tex(128,256,pine),alphaTest:.47,side:T.DoubleSide})
  // Partition the forest into batches so hidden clusters can be culled as a unit.
  for(let j=0;j<trees.length;j+=192)inst(scene,plane,foliage,trees.slice(j,j+192))
+ }
 
  if(region)return
  inst(scene,cube,black,posts);inst(scene,cube,bar,arms)
  inst(scene,cube,basic(0xfff3cd),bulbs)
  let mat=basic(0xff9845,{map:glow,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,fog:false})
  mat.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <project_vertex>', 'vec4 mvPosition = modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.);mvPosition.xy+=position.xy*7.;gl_Position=projectionMatrix*mvPosition;')}
+ mat.forceSinglePass=true
  inst(scene,plane,mat,bright)
 }
 export function panorama(renderer,scene,q){

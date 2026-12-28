@@ -11,7 +11,7 @@ const ids=['gas','left','hand','nitro','right','brake']
  p.on('pageerror',err=>errors.push(err.message))
  if(fallback)await p.addInitScript(()=>{const orig=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return type==='webgl2'?null:orig.call(this,type,...args)}})
  p.setDefaultTimeout(90000)
- await p.goto(pathToFileURL(path.resolve('outputs/زلمة درفت 11.html')).href)
+ await p.goto(pathToFileURL(path.resolve('outputs/زلمة درفت 12.html')).href)
  await p.waitForSelector('#load',{state:'hidden'})
  const cdp=await p.context().newCDPSession(p)
  await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:10})

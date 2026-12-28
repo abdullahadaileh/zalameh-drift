@@ -19,11 +19,11 @@ export function walls(s,dt,hit){
  const list=grid.get(cell(s.p.x)*4096+cell(s.p.z))
  s.wallDelay=Math.max(0,(s.wallDelay||0)-dt)
  if(!list)return
- const fx=Math.sin(s.a),fz=-Math.cos(s.a),rad=s.car===4?1.14:.94
+ const fx=Math.sin(s.a),fz=-Math.cos(s.a),rad=s.car===4?1.14:s.car===11?1:.94
  for(const b of list){
  if(s.height>b.h)continue
  for(let t of [-1,0,1]){
- const r=t*(s.car===4?1.67:s.car===2?1.42:1.07)
+ const r=t*(s.car===4||s.car===11?1.67:s.car===2||s.car===10?1.42:1.07)
  const dx=s.p.x+r*fx-b.x,dz=s.p.z+r*fz-b.z
  const x=dx*b.c+dz*b.s,z=dz*b.c-dx*b.s
  const ax=Math.abs(x)-b.w,az=Math.abs(z)-b.d

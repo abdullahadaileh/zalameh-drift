@@ -46,6 +46,6 @@ for(let i of [0,1,2,3,4,5]){
 for(let i of [0,1,3])assert.equal(await p.evaluate(i=>fall(i),i),i?'water':'drop')
 let timed=await p.evaluate(()=>explore(2,2));console.log('career',timed);assert.equal(timed[0],'out')
 await p.evaluate(()=>explore(4))
-for(let id=0;id<7;id++){let a=await p.evaluate(i=>all(i),id);console.log('wadi',id,a);assert(Number.isFinite(a[1])&&a[2]>0)}
+for(let id=0;id<12;id++){let a=await p.evaluate(i=>all(i),id);console.log('wadi',id,a);assert(Number.isFinite(a[1])&&a[2]>0)}
 assert.equal(errors.length,0)
 }finally{await b.close()}})()

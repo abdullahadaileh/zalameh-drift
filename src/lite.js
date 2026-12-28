@@ -16,7 +16,8 @@ function carImage(c,m,a,x,y,w,shadow=true){
  let b=Math.atan2(Math.sin(a),Math.cos(a)),n=Math.round(Math.abs(b)*18/pi)
  c.save();c.translate(x,y);c.scale(b<0?-1:1,1)
  c.fillStyle='#08111eb0';c.beginPath();c.ellipse(0,w*.155,w*(.21+Math.abs(Math.sin(b))*.21),w*.063,0,0,2*pi);if(shadow)c.fill()
- c.drawImage(m.image,n%4*360,Math.floor(n/4)*180,360,180,-w/2,-w/4,w,w/2);c.restore()
+ const tile=m.image.width/4
+ c.drawImage(m.image,n%4*tile,Math.floor(n/4)*tile/2,tile,tile/2,-w/2,-w/4,w,w/2);c.restore()
 }
 export function showSprite(canvas,m,a){
  let c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,g=c.createLinearGradient(0,0,0,h)
@@ -46,9 +47,6 @@ function district(c,s,w,h,mid,color,interior){
  }
  c.fillStyle=color[2];c.fillRect(0,mid,w,h)
  const wet=region===1||region===3
- if(wet){
- c.fillStyle='#317f9b';c.fillRect(0,mid,w,h)
- }
  const poly=(pts,fill)=>{
  if(pts.every(p=>p.d<.45))return
  c.fillStyle=fill;c.beginPath();for(let p of pts)c.lineTo(p.x,p.y);c.closePath();c.fill()
@@ -57,11 +55,10 @@ function district(c,s,w,h,mid,color,interior){
  const segments=[]
  for(let i=0;i<N;i+=2){
  const p=project(track[i].p)
- if(p.d< -5||p.d>148)continue
+ if(p.d< -5||p.d>148||p.x< -40*p.k||p.x>w+40*p.k)continue
  segments.push({p,i})
  }
  if(wet){
- c.fillStyle=color[2];c.fillRect(0,mid,w,h)
  for(let {i} of segments)strip(i,i+2,-16.2,-38,'#28799c')
  }
  if(!region)for(let [x,z,k,a] of pads){
@@ -79,7 +76,7 @@ function district(c,s,w,h,mid,color,interior){
  strip(i,i+2,-9.6,9.6,color[3]);strip(i,i+2,-.11,.11,'#efbf40')
  for(let r of [-9.4,9.4])strip(i,i+2,r,r+.19,'#f5eecc')
  }
- const items=blocks.map(b=>[project(b),b]).filter(([p])=>p.d>3&&p.d<150).sort(([a],[b])=>b.d-a.d)
+ const items=blocks.map(b=>[project(b),b]).filter(([p,b])=>p.d>3&&p.d<150&&p.x>=-b.w*p.k&&p.x<=w+b.w*p.k).sort(([a],[b])=>b.d-a.d)
  for(let [p,b] of items){
  if(b.kind!=='house'){
  let l=project({x:b.x-b.w*b.c,z:b.z-b.w*b.s}),r=project({x:b.x+b.w*b.c,z:b.z+b.w*b.s})
@@ -118,7 +115,7 @@ export function lite(canvas,s,m,interior,opening,run){
  c.beginPath();c.arc(x,mid-h*.05,w*.015,0,Math.PI*2);c.fill()
  }
  const water=region===1||region===3
- if(water){
+ if(water&&!(s.free&&s.outside)){
  let wave=c.createLinearGradient(0,mid,0,h)
  wave.addColorStop(0,region===1?'#2473a0':'#855581');wave.addColorStop(1,'#45bbc1')
  c.fillStyle=wave;c.fillRect(0,mid,w,h-mid)
