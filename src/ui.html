@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ar"><head><meta charset="utf-8"><title>زلمة درفت</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#091223">
+<style>
+@font-face{font-family:Race;src:url(data:font/woff2;base64,@font(barlow-condensed-latin-800-italic))}
+@font-face{font-family:Bold;src:url(data:font/woff2;base64,@font(barlow-latin-700-normal))}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#091223;color:white;font:14px Bold,sans-serif;overflow:hidden;--gold:#ffd332;--pad:clamp(16px,3.1vmax,56px);--top:clamp(15px,4vmin,45px)}
+canvas,#hud,#shade,#pauseScreen,#load{position:absolute;inset:0;width:100%;height:100%}
+#shade{pointer-events:none;background:linear-gradient(#00071599,transparent 23%,transparent 68%,#010711c9),radial-gradient(ellipse,transparent 55%,#01081966)}
+#hud{inset:max(var(--top),var(--topInset)) max(var(--pad),var(--rightInset)) max(var(--top),var(--bottomInset)) max(var(--pad),var(--leftInset));width:auto;height:auto;pointer-events:none}
+#brand,.score,#speedbox{position:absolute;text-shadow:0 2px 10px #03091999}
+.logo{font:clamp(25px,2.85vmax,56px)/.95 Race;letter-spacing:-.025em;white-space:nowrap;transform:skew(-5deg)}
+em{color:var(--gold);font-style:normal}
+.loc,.label,.unit{letter-spacing:.17em;font-size:clamp(10px,.87vmax,15px)}
+.loc{margin-top:9px;display:flex;align-items:center;gap:10px}
+.loc svg{width:2em;height:1em;box-shadow:0 0 0 1px #fff4}
+.score,#speedbox,#chain,#notice{left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.score .label{color:#ffdc50}
+.num{font:clamp(36px,3.7vmax,70px)/1 Race;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+#actions,#steer,#pedals{display:flex;gap:clamp(8px,1vmax,20px);position:absolute;align-items:flex-end}
+#actions,#pedals{right:0}
+button{pointer-events:auto;cursor:pointer;outline-offset:3px;color:#fff;border:1.5px solid #d4e6ff66;background:linear-gradient(155deg,#61779842,#0b1222b0);box-shadow:inset 0 1px 2px #ffffff18,0 3px 15px #03071233;display:grid;place-content:center;padding:0;border-radius:14px;position:relative;font:inherit;transition:background .1s,transform .1s}
+button svg{width:54%;height:54%;position:absolute;top:23%;left:23%;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+#actions button{width:clamp(43px,4vmax,74px);aspect-ratio:1;border-radius:50%;background:#09142780}
+@media(hover:hover){button:hover,#actions button:hover{background-color:#68779488;border-color:white}}
+button:active,button.on,#actions button:active{background:#ffd332cf;color:#151925;transform:scale(.95);border-color:#ffe991}
+#steer,#pedals{bottom:1.5vmin;--s:clamp(72px,min(8.2vmax,15vmin),154px)}
+#steer button{width:var(--s);height:calc(var(--s)*.87);border-radius:21%}
+#steer svg{stroke-width:3.4}
+#pedals button{width:calc(var(--s)*.7);height:calc(var(--s)*.9);border-radius:14px;transform:skew(-6deg)}
+#pedals #gas{height:calc(var(--s)*1.25);border-color:#ffdf6abf;color:var(--gold);background:linear-gradient(#ffdd4d30,#ffbd0330)}
+#gas.on,#pedals #gas:active{background:#ffd343!important;color:#30250d!important}
+.ribs{height:68%;width:48%;position:absolute;top:16%;left:26%;display:flex;justify-content:space-between}
+.ribs i{background:currentColor;width:14%;border-radius:8px;opacity:.95}
+#pedals #hand{border-radius:50%;height:calc(var(--s)*.74);width:calc(var(--s)*.74);transform:none;margin-right:.7vmax}
+kbd{position:absolute;top:calc(100% + 4px);width:100%;font:11px Bold;color:#fff9;text-align:center;letter-spacing:.1em}
+#speedbox{bottom:.8vmin;width:clamp(172px,17vmax,340px)}
+.speedline{display:flex;justify-content:center;align-items:center;gap:10px;font:clamp(60px,min(6.7vmax,11vmin),126px)/.95 Race}
+#gear{font:.38em Race;background:var(--gold);color:#121629;min-width:1.18em;transform:skew(-7deg);text-shadow:none;border-radius:4px;margin-top:.5em}
+.unit{align-self:end;margin-bottom:.62em}
+#rpm{display:flex;gap:2.2%;margin-top:9px;transform:skew(-21deg);height:clamp(7px,1.15vmin,17px)}
+#rpm i{flex:1;background:#dae5ff50}
+#rpm i.hot{background:#fb534e80}
+#rpm i.lit{background:var(--gold);box-shadow:0 0 9px #ffdb4366}
+#rpm i.lit.hot{background:#ff4f30}
+#chain,#notice{position:absolute;top:12%;font:clamp(22px,2.5vmax,44px) Race;text-shadow:0 2px 8px #090d19;color:var(--gold)}
+#notice{top:69%;font:14px Bold;letter-spacing:.1em;color:white}
+#pauseScreen,#load{display:grid;place-items:center;background:#040b19ba;backdrop-filter:blur(9px);text-align:center}
+[hidden]{display:none!important}
+.panel{width:min(440px,92vmax);padding:18px;max-height:100%;overflow:auto;touch-action:pan-y}
+h1{font:clamp(38px,7vmin,68px)/1 Race;margin:0 0 14px}
+.panel p{line-height:1.5;color:#d1daeb;font-size:15px}
+.panel .row{display:flex;gap:12px;margin-top:18px}
+.panel button{flex:1;min-height:48px;letter-spacing:.09em;border-radius:7px;font-size:13px}
+.panel #resume{background:var(--gold);color:#11182b}
+#load{background:#091223;z-index:3}
+#load .label{margin-top:24px}
+@media (pointer:coarse),(max-height:560px){kbd,#desk{display:none}}
+@media (max-height:560px),(max-width:560px){#steer,#pedals{--s:clamp(58px,16vmin,93px)}#speedbox{width:144px}.speedline{font-size:47px}#chain{top:17%}.loc{margin-top:5px}.num{font-size:30px}.panel p{margin:6px 0;font-size:13px}.panel .row{margin-top:10px}}
+@media (max-width:700px) and (max-height:700px){.logo{font-size:21px}.loc,.label{font-size:9px}.loc{gap:6px}#actions{gap:5px}#actions button{width:38px}.num{font-size:29px}#speedbox{width:124px}.speedline{font-size:42px;gap:6px}.unit{font-size:8px}}
+@font-face{font-family:Kufi;src:url(data:font/woff2;base64,@font(cairo-arabic-800-normal))}
+@font-face{font-family:KufiHeavy;src:url(data:font/woff2;base64,@font(cairo-arabic-1000-normal))}
+body,button,kbd{font-family:Kufi,Bold,sans-serif}
+.logo{font-family:KufiHeavy;line-height:1.2;letter-spacing:0;direction:rtl;text-align:left;font-size:clamp(26px,2.75vmax,46px)}
+.loc,.label,.unit,.panel button,#notice{letter-spacing:0;font-size:clamp(13px,1vmax,17px);line-height:1.5}
+.loc{margin-top:4px}.unit{font-family:Kufi}
+#stageName,#notice{direction:rtl}
+#gear{font-family:Kufi,Bold;font-size:.32em;line-height:1.35;min-width:1.45em}
+#mission{position:absolute;left:0;top:clamp(72px,6.8vmax,135px);padding:7px 12px;border-right:3px solid var(--gold);background:linear-gradient(90deg,#04152c77,#041229d9);min-width:195px;font:14px/1.6 Kufi,Bold;text-shadow:0 2px 4px #071020}
+#mission>div:first-child{display:flex;justify-content:space-between;gap:18px}
+#timer{color:var(--gold);white-space:nowrap}.rail{height:4px;background:#9bb4d155;margin:6px 0 3px}
+.rail i{display:block;width:0;background:var(--gold);height:100%}
+#amount{font:13px Bold;display:block;text-align:right}#chain{font:22px Kufi,Bold;top:13%}
+#notice{top:29%;font:16px Kufi,Bold;text-shadow:0 2px 3px #000}
+#pauseScreen{padding:var(--topInset) var(--rightInset) var(--bottomInset) var(--leftInset);grid-template-rows:minmax(0,1fr)}
+.panel{width:min(475px,99vmax);font-size:14px;line-height:1.6;scrollbar-width:thin}
+.panel *{touch-action:pan-y}
+.panel p{margin:7px auto 12px;line-height:1.75}
+#pretitle,#status{color:var(--gold)}
+h1{font:clamp(30px,5vmin,50px)/1.45 KufiHeavy;margin:0}
+.panel button{font:14px Kufi,Bold}
+.panel .row{gap:7px;margin-top:8px}.row:has(>button[hidden]:only-child){display:none}
+#levelList{display:grid;gap:5px;margin:14px auto 0}
+#levelList button{display:flex;justify-content:space-between;align-items:center;padding:0 13px;min-height:44px;gap:6px}
+#levelList button.current{border-color:#ffdb53;color:#ffdb53}
+#levelList button:disabled{opacity:.62;cursor:default}
+#levelList small{font:12px Kufi,Bold;color:#d7e1ee}
+#status{margin-top:8px}
+@media(max-height:560px),(max-width:560px){
+#mission{font-size:12px;top:62px;padding:4px 8px;min-width:145px}
+#amount{font-size:10px}.loc{font-size:11px}.logo{font-size:22px}
+#chain{top:18%;font-size:17px}.panel{width:min(670px,97vmax);padding:8px}
+#levelList{grid-template-columns:repeat(2,1fr);margin-top:7px}#levelList button{min-height:38px}
+.panel p{font-size:12px;margin:4px}.panel button{min-height:39px;font-size:13px}.panel h1{font-size:24px}
+}
+
+#stage{position:fixed;inset:0;overflow:hidden;--leftInset:env(safe-area-inset-left,0px);--topInset:env(safe-area-inset-top,0px);--bottomInset:env(safe-area-inset-bottom,0px);--rightInset:env(safe-area-inset-right,0px)}
+#flip{display:none}
+#hintTurn{display:none}
+@media(orientation:portrait){
+#stage{inset:auto;left:100%;top:0;transform-origin:0 0;transform:rotate(90deg);width:100vh;height:100vw;width:100dvh;height:100dvw;--leftInset:env(safe-area-inset-top,0px);--topInset:env(safe-area-inset-right,0px);--bottomInset:env(safe-area-inset-left,0px);--rightInset:env(safe-area-inset-bottom,0px)}
+#stage.flipped{left:0;top:100%;transform:rotate(-90deg);--leftInset:env(safe-area-inset-bottom,0px);--topInset:env(safe-area-inset-left,0px);--bottomInset:env(safe-area-inset-right,0px);--rightInset:env(safe-area-inset-top,0px)}
+#flip{display:grid}
+#hintTurn{display:block;position:fixed;bottom:16%;left:50%;transform:translateX(-50%);white-space:nowrap;font:16px Kufi;pointer-events:none;background:#05112be6;color:#ffdc51;padding:8px 18px;border-radius:8px;animation:fade 2.4s both}
+}
+@keyframes fade{0%,76%{opacity:1}100%{opacity:0}}
+@media(max-width:560px),(max-height:560px){
+#actions button{width:42px}
+#levelList{grid-template-columns:repeat(3,1fr);gap:5px}
+#levelList button{font-size:12px;padding:2px 7px;min-height:39px}
+#levelList small{font-size:10px}
+#pauseScreen .panel{width:min(660px,100%);padding:6px 12px}
+#mission{max-width:38%}
+#mission>div:first-child{gap:10px}
+#status{font-size:12px}
+#progress,#pretitle{font-size:12px}
+#steer,#pedals{--s:clamp(57px,17vmin,86px)}
+}
+@media(max-width:360px),(max-height:360px){
+#levelList button{flex-direction:column;justify-content:center;gap:0;line-height:1.25}
+.panel .row,#levelList{margin-top:4px}.panel p{margin:2px}
+#steer,#pedals{--s:56px}
+#speedbox{width:100px}.speedline{font-size:37px;gap:4px}
+}
+
+#pit{position:absolute;right:0;top:clamp(51px,5.1vmax,90px);background:#091427c9;padding:.27em 1.1em;border-radius:9px;font-size:clamp(12px,1.08vmax,19px);color:var(--gold);border-color:#ffd33288}
+#pit b{color:#fff;margin-left:.5em}
+#garage{position:absolute;inset:0;background:linear-gradient(90deg,transparent 52%,#071427ed 69%,#061122 100%);font:clamp(12px,1.21vmax,20px)/1.5 Kufi,Bold}
+#show{position:absolute;inset:0 35% 0 0;cursor:grab}
+#badge{position:absolute;left:max(4%,var(--leftInset));top:max(6%,var(--topInset));pointer-events:none;text-shadow:0 3px 10px #0006;text-align:left}
+#badge b{font:2em/1.3 KufiHeavy}#badge span{font:1.55em Race;color:var(--gold);margin-right:.6em}
+#rotate{position:absolute;bottom:5%;width:64%;left:0;text-align:center;pointer-events:none}
+#garage aside{position:absolute;top:max(4%,var(--topInset));right:max(3%,var(--rightInset));bottom:max(4%,var(--bottomInset));width:31%;display:flex;flex-direction:column;justify-content:center;gap:1.7vmin}
+#garage header{font:1.54em/1.4 KufiHeavy}
+#garage header small{float:left;color:var(--gold);font:1.15em Race;direction:ltr}
+#cars,#qualities,#maps{display:flex;gap:.38em}
+#cars button,#qualities button,#maps button{flex:1;font-size:.95em;border-radius:.56em;min-height:clamp(34px,9vmin,64px);white-space:nowrap}
+#garage button.chosen{background:#ffdb401c;border-color:var(--gold);color:var(--gold)}
+#specs{display:grid;gap:.36em;font-size:.93em}
+#specs div{display:flex;align-items:center;justify-content:space-between}
+#specs span{background:#ffffff24;height:.43em;width:68%;transform:skew(-18deg)}
+#specs i{display:block;height:100%;background:var(--gold)}
+#apply{background:var(--gold);color:#091327;border:0;border-radius:.48em;min-height:clamp(36px,10vmin,76px);font-size:1.14em}
+#copyright{position:absolute;bottom:4%;left:max(3%,var(--leftInset));padding:.4em .9em;font-size:.85em;border-radius:.5em}
+#sources{position:absolute;inset:12% 12%;padding:3%;background:#09182afb;border:1px solid #778899;border-radius:14px;display:grid;align-content:center;text-align:center;font-size:clamp(11px,1.4vmax,20px);line-height:1.6}
+#sources button{margin:1em auto 0;padding:.3em 2em;border-radius:6px}
+#maps{margin-top:6px}#maps button{min-height:34px;font-size:12px}
+#mapLabel{display:block;margin-top:7px;color:var(--gold);font-size:12px}
+#dash{pointer-events:none;position:absolute;inset:auto 0 0;width:100%;height:40%;background:linear-gradient(#313847,#0a101c 32%,#020715);clip-path:polygon(0 16%,23% 9%,31% 10%,36% 2%,56% 1%,62% 9%,100% 16%,100% 100%,0 100%)}
+#rim{position:absolute;left:44%;bottom:-37vmin;width:73vmin;height:73vmin;transform:translateX(-50%);border:5vmin solid #151922;border-radius:100%;box-shadow:0 -2px 2px #455065,inset 0 2px 3px black}
+#rim:before{content:'';position:absolute;left:48%;top:-5vmin;height:5vmin;width:4%;background:#edbd44}
+#dash:before{content:'';position:absolute;inset:39% 0 auto;border-top:1.6vmin solid #606877;border-bottom:.4vmin solid #131722}
+@media(max-height:380px),(max-width:380px){#garage aside{gap:1.2vmin}#garage header{font-size:1.28em}#specs{gap:.13em}#pit{top:49px}#rotate{font-size:.88em}#mission{line-height:1.32}}
+
+#cluster{position:absolute;top:14%;left:44%;transform:translateX(-50%);display:flex;gap:2vmin;background:#080e18;border:1vmin solid #191d26;border-radius:5vmin;padding:1.3vmin;box-shadow:0 -1px 2px #87888d}
+#cluster div{width:16vmin;height:16vmin;border-radius:50%;border:.48vmin solid #adb3be;background:radial-gradient(circle,#142032 53%,transparent 54%),repeating-conic-gradient(from 145deg,#ffffff 0deg 1.6deg,#10141c 1.6deg 9deg);box-shadow:0 0 0 .55vmin #050a13;position:relative}
+#cluster div:after{content:'';position:absolute;left:49%;top:7%;width:3%;height:45%;background:#ff4936;transform:rotate(var(--needle,-115deg));transform-origin:50% 100%;box-shadow:0 0 4px #ff523c}
+#cluster div+div:after{transform:rotate(var(--needle2,-110deg))}
+#vent{position:absolute;left:67%;top:23%;width:26vmin;height:10vmin;border:1vmin solid #191b20;box-shadow:0 0 0 .35vmin #656d75;border-radius:1vmin;background:linear-gradient(90deg,transparent 47%,#202835 47% 53%,transparent 53%),repeating-linear-gradient(#111316 0 16%,#3b4350 16% 20%)}
+#dash:before{top:62%}#rim{left:44%;width:58vmin;height:58vmin;bottom:-21vmin;border-width:4.4vmin}
+#rim:after{content:'';position:absolute;inset:40% -1% 28%;background:linear-gradient(#363b46,#080f17);clip-path:polygon(0 0,32% 28%,39% 5%,60% 5%,67% 28%,100% 0,100% 40%,74% 66%,63% 99%,37% 99%,25% 66%,0 40%)}
+#dash:not([hidden])+#hud #speedbox{left:53%;filter:drop-shadow(0 0 4px black)}
+#maps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}#maps button{font-size:clamp(10px,1.4vmax,13px)}
+@media(min-width:561px) and (min-height:561px){#levelList{grid-template-columns:repeat(2,1fr)}}
+@media(max-height:560px),(max-width:560px){#levelList button:last-child{grid-column:1/-1;min-height:28px;flex-direction:row;gap:8px;justify-content:center}#mapLabel{margin-top:3px}#levelList button{min-height:34px}}
+#pedals #nitro{position:absolute;bottom:calc(var(--s)*1.24);left:0;width:calc(var(--s)*1.36);height:calc(var(--s)*.74);min-height:42px;border:1.4px solid #77eaff;border-radius:11px;background:linear-gradient(143deg,#064566ed,#062039da);color:#d8faff;box-shadow:inset 0 1px 9px #5ddcff53,0 3px 9px #0005;transform:skew(-6deg);font:clamp(12px,1.38vmax,22px)/1.2 Kufi}
+.boostlabel{display:flex;align-items:center;justify-content:center;gap:.36em;transform:skew(6deg)}
+#nitro svg{width:.95em;height:1.08em;position:static;fill:#75efff;stroke:none}
+.tank{width:calc(var(--s)*1.03);height:clamp(4px,.57vmax,8px);background:#689bb953;border-radius:2px;margin-top:.35em;overflow:hidden}
+.tank i{display:block;height:100%;background:#54ecff;transform-origin:left}
+#pedals #nitro.live{background:#26dafe;color:#032136;box-shadow:0 0 21px #00d4ffb8}
+#nitro.live svg{fill:currentColor}#nitro.live .tank i{background:#082a4a}
+#pedals #nitro.empty{border-color:#8ca7b1;color:#97bcca;background:#102037d9}
+@media(max-width:365px),(max-height:365px){#pedals #nitro{bottom:calc(var(--s)*1.12)}}
+#cars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35em}
+#cars button{min-height:clamp(26px,8vmin,52px);font-size:.92em;padding:.12em}
+#cars button:nth-child(5){grid-column:span 2}
+#garage aside{width:34%;gap:1.1vmin}
+#sources{z-index:8;overflow:auto;display:block;touch-action:pan-y;user-select:text}
+#sources a{color:#96d8ff}
+@media(max-height:335px){#specs{display:none}}
+#audition{position:absolute;bottom:4%;left:45%;width:15%;color:#ffd953;background:#171c26e8;border:1px solid #eec25188;border-radius:.55em;padding:.42em .1em;font-size:1em}
+#audition.chosen{color:#16180a;background:#ffdb40}
+#rotate{width:30%;left:15%}
+#sources{line-height:1.8}
+#closeSources{position:sticky;bottom:0;background:#24364e}
+#badge{max-width:58%}
+</style></head><body><div id="stage">
+<div id="load"><div><div class="logo">زلمة <em>درفت</em></div><div class="label" id="loading">جاري تجهيز الحلبة</div></div></div>
+<canvas id="game"></canvas><div id="shade"></div>
+<div id="dash" hidden><div id="cluster"><div></div><div></div></div><div id="vent"></div><div id="rim"></div></div><div id="hud"><button id="pit" dir="rtl"><span><b>الكراج</b> <span id="qualityLabel">منخفضة</span></span></button>
+<div id="brand"><div class="logo">زلمة <em>درفت</em></div><div class="loc"><svg viewBox="0 0 60 30"><path fill="black" d="M0 0H60V30H0z"/><path fill="white" d="M0 10H60V20H0z"/><path fill="#00874a" d="M0 20H60V30H0z"/><path fill="#e62339" d="M0 0L30 15 0 30z"/><path fill="white" d="M10 10.8L11 13 13.3 12.4 12.1 14.6 14 16 11.6 16.4 11.9 18.9 10 17.2 8.1 18.9 8.4 16.4 6 16 7.9 14.6 6.7 12.4 9 13z"/></svg> <span id="stageName"></span></div></div>
+<div class="score"><div class="label">نقاط الدرفت</div><div id="score" class="num">000000</div></div>
+<div id="mission" dir="rtl"><div><span id="task"></span><b id="timer"></b></div><div class="rail"><i id="statusBar"></i></div><span id="amount" dir="ltr"></span></div><div id="chain"></div><div id="notice"></div>
+<div id="actions">
+<button id="sound" title="الصوت (M)" aria-label="الصوت"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M16 9Q19 12 16 15M19 6Q25 12 19 18"/></svg></button>
+<button id="cam" title="تبديل الكاميرا (C)" aria-label="تبديل الكاميرا"><svg viewBox="0 0 24 24"><path d="M3 7H7L9 4H15L17 7H21Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18V9Q2 7 3 7Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+<button id="pause" title="توقيف مؤقت (Esc)" aria-label="توقيف مؤقت"><svg viewBox="0 0 24 24"><path stroke-width="4.4" d="M8 6V18M16 6V18"/></svg></button></div>
+<div id="steer">
+<button id="left" aria-label="يسار"><svg viewBox="0 0 24 24"><path d="M15 4L7 12 15 20"/></svg><kbd>A</kbd></button>
+<button id="right" aria-label="يمين"><svg viewBox="0 0 24 24"><path d="M9 4L17 12 9 20"/></svg><kbd>D</kbd></button></div>
+<div id="speedbox"><div class="speedline"><div id="gear">N</div><div id="speed">000</div><div class="unit">كم/س</div></div><div id="rpm"></div></div>
+<div id="pedals">
+<button id="nitro" aria-label="نيترو" title="نيترو (N)"><span class="boostlabel"><svg viewBox="0 0 16 20"><path d="M8 1H15L9 8H15L3 19L6 11H1Z"/></svg>نيترو</span><span class="tank"><i id="fill"></i></span><kbd>N</kbd></button>
+<button id="hand" aria-label="الهاند بريك"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.1"/><path d="M4 5Q-1 12 4 19M20 5Q25 12 20 19M12 8V13M12 16V16.1"/></svg><kbd>مسافة</kbd></button>
+<button id="brake" aria-label="فرامل ورجوع"><span class="ribs"><i></i><i></i><i></i></span><kbd>S</kbd></button>
+<button id="gas" aria-label="بنزين"><span class="ribs"><i></i><i></i><i></i></span><kbd>W</kbd></button>
+</div></div>
+<div id="garage" dir="rtl" hidden>
+<div id="show"></div><div id="badge"><b id="carName"></b><span dir="ltr" id="year"></span><div id="desc"></div></div>
+<div id="rotate">↔ اسحب للتدوير</div><button id="audition">اسمع المحرّك</button>
+<aside><header><small id="page"></small>الكراج</header>
+<div id="cars"><button>سيفيا</button><button>E30</button><button>هايلكس</button><button>هيلكات</button><button>رابتر</button><button>GT3</button><button>M5</button></div>
+<div id="specs"><div>التسارع<span><i></i></span></div><div>التحكّم<span><i></i></span></div><div>الانزلاق<span><i></i></span></div></div>
+<strong>جودة الرسومات</strong><div id="qualities"><button>منخفضة</button><button>متوسطة</button><button>عالية</button></div><button id="apply">كمّل</button></aside>
+<button id="copyright">المصادر</button><div id="sources" hidden><em>حقوق المجسّمات</em>كيا سيفيا من ملفات المشروع<br><span dir="ltr">Sketchfab · CC BY 4.0<br>Free BMW M3 E30 · Martin Trafas (TinoD2)<br>Toyota Hilux 2007 · David_Holiday</span>تم تعديل القياس والخامات وتخفيف المجسّمات للهواتف.<br><span dir="ltr">creativecommons.org/licenses/by/4.0/</span><br>نماذج إضافية للاستخدام غير التجاري<br><span dir="ltr"><a href="https://sketchfab.com/3d-models/2015-dodge-challenger-srt-hellcat-lbworks-1d07da39e8fd4700a2d9a49949bcfd1e" target="_blank">Ddiaz Design · Hellcat · CC BY-NC-SA 4.0</a><br><a href="https://sketchfab.com/3d-models/ford-f150-raptor-5bde9684bf6d40e0902ee8e482ad1063" target="_blank">Outlaw Games · Raptor · CC BY-NC 4.0</a><br><a href="https://sketchfab.com/3d-models/porsche-911-gt3-593c83f3662a4a45a016f95dedd9f243" target="_blank">Outlaw Games · GT3 · CC BY-NC 4.0</a><br><a href="https://sketchfab.com/3d-models/2018-bmw-m5-30fa0c4408bc43be8c3a67c51fcc6184" target="_blank">Outlaw Games · M5 · CC BY-NC 4.0</a><br><a href="https://sketchfab.com/3d-models/ford-f150-raptor-police-2026-update-840ede58ed40499a9cf332e25129f0b2" target="_blank">Raptor base · Vehsource · CC BY 4.0</a><br>creativecommons.org/licenses/by-nc/4.0/ · creativecommons.org/licenses/by-nc-sa/4.0/</span><br><div id="creditsAudio">تسجيلات المحرّكات من Freesound · قُصّت ومُزجت وعُدّلت سرعتها<br><span dir="ltr"><a href="https://freesound.org/people/KlankOntwerp/sounds/106487/" target="_blank">4banger_engine_outside_2 · KlankOntwerp</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a><br><a href="https://freesound.org/people/Heigh-hoo/sounds/33192/" target="_blank">racing honda · Heigh-hoo</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank">CC0</a><br><a href="https://freesound.org/people/ikbenraar/sounds/415275/" target="_blank">BMWM3_02 · ikbenraar</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a><br><a href="https://freesound.org/people/Alex_hears_things/sounds/379914/" target="_blank">4WD Engine & Rev · Alex_hears_things</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank">CC0</a><br><a href="https://freesound.org/people/BoilingSand/sounds/49988/" target="_blank">080316 Dodge truck revving in driveway · BoilingSand</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank">CC BY 3.0</a><br><a href="https://freesound.org/people/overmedium/sounds/651534/" target="_blank">v8 engine rev · overmedium</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank">CC0</a><br><a href="https://freesound.org/people/Henaway/sounds/127981/" target="_blank">Big Block V8 Rev 2 · Henaway</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank">CC0</a><br><a href="https://freesound.org/people/Robo9418/sounds/840305/" target="_blank">2019 Porsche Cayenne Slowly Revving · Robo9418</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank">CC0</a><br><a href="https://freesound.org/people/EvanBoyerman/sounds/755999/" target="_blank">Car Revving (Engine and Exhaust Mix) · EvanBoyerman</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a><br><a href="https://freesound.org/people/mmplisskin/sounds/90404/" target="_blank">Porsche.MP3 · mmplisskin</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank">CC0</a><br><a href="https://freesound.org/people/FritzSounds/sounds/570256/" target="_blank">Porsche 911 GT3 Cup Car Racing in the Distance · FritzSounds</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a><br><a href="https://freesound.org/people/Omidzamani/sounds/755507/" target="_blank">Car Rev · Omidzamani</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a></span></div><button id="closeSources">رجوع</button></div>
+</div><div id="pauseScreen" hidden dir="rtl"><div class="panel">
+<div id="pretitle"></div><h1 id="heading"></h1>
+<div id="progress"></div><p id="hint"></p>
+<div class="row"><button id="resume">كمّل</button><button id="recover">رجّع السيارة</button><button id="restart">أعد المرحلة</button></div>
+<div id="levelList"></div><span id="mapLabel">اختر خريطة لجولة حرّة</span><div id="maps"></div>
+<div class="row"><button id="board" hidden>متصدرو سناب</button><button id="flip">اقلب الشاشة</button><button id="full">ملء الشاشة</button></div>
+<div id="status"></div>
+</div></div>
+</div><div id="hintTurn" dir="rtl">لفّ التلفون لليسار ↶</div><script id="data" type="application/octet-stream">CAR_DATA</script><script>SCRIPT_HERE</script><!-- Model links and credits (optimized geometry, custom paint and animation, rendered sprites)
+[FREE] BMW M3 E30 by Martin Trafas (TinoD2) https://sketchfab.com/3d-models/free-bmw-m3-e30-ac3c7013434e403e8faff87948caf422
+Toyota Hilux 2007 by David_Holiday https://sketchfab.com/3d-models/toyota-hilux-2007-0234ebed01ee4b87affed0e58673247e
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+--></body></html>

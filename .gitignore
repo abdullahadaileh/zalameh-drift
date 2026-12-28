@@ -1,0 +1,8 @@
+node_modules/
+dist/
+outputs/
+*.log
+src/*.jpg
+src/*.html
+!src/ui.html
+.env*
