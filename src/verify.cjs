@@ -1,6 +1,6 @@
 const fs=require('fs'),{chromium}=require('playwright-core'),assert=require('node:assert')
 const http=require('http')
-const files=require('fflate').unzipSync(fs.readFileSync((fs.existsSync('node_modules')?'outputs/':'../../outputs/')+'Zalameh-Drift-WebLens-v10.zip'))
+const files=require('fflate').unzipSync(fs.readFileSync('outputs/Zalameh-Drift-WebLens-v11.zip'))
 let server=http.createServer((req,res)=>{
  const f=req.url.slice(1)||'index.html'
  if(!Object.hasOwn(files,f)){res.writeHead(204);res.end();return}

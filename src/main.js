@@ -81,8 +81,9 @@ function spawn(reset=false){
  Object.assign(s,{push:0,boosting:false,blur:0,cooldown:0})
  s.speed=s.slip=s.steering=s.grace=s.combo=0;s.skidding=s.braking=false;idle=0;note('')
 }
+const controls=new Set(Object.values(keymap)),fingers=new Map()
 function clearKeys(){
- buttons.clear();pointers.clear();for(let id of Object.values(keymap)){keys[id]=false;$(id).classList.remove('on')}
+ buttons.clear();pointers.clear();fingers.clear();refresh()
 }
 function pause(value){
  if(!ready||finished||garage||s.loss&&!s.ended)return
@@ -100,19 +101,46 @@ function toggleSound(){
 }
 function refresh(){
  idle=0
- for(let id of new Set(Object.values(keymap))){
- keys[id]=[...buttons.values(),...pointers.values()].includes(id)
+ const down=new Set([...buttons.values(),...pointers.values(),...fingers.values()])
+ for(let id of controls){
+ keys[id]=down.has(id)
  $(id).classList.toggle('on',keys[id])
  }
 }
-for(let id of new Set(Object.values(keymap))){
+// Keep each finger bound to its initial button until lifted, even outside the button.
+// Use the complete touch list for mobile browsers. Other devices use pointer capture.
+const touchEvents='ontouchstart' in window && typeof TouchEvent!=='undefined'
+function touchInput(e){
+ if(paused||!ready||garage)return
+ let changed=false
+ if(e.type==='touchstart'){
+ for(const finger of e.changedTouches){
+ const id=finger.target.closest?.('button')?.id
+ if(!controls.has(id))continue
+ fingers.set(finger.identifier,id);changed=true
+ }
+ if(changed&&e.cancelable)e.preventDefault()
+ }
+ if(!fingers.size)return
+ const remaining=new Set(Array.from(e.touches,t=>t.identifier))
+ for(const id of fingers.keys())if(!remaining.has(id)){fingers.delete(id);changed=true}
+ if(changed){refresh();if(e.type==='touchstart')soundOn()}
+}
+if(touchEvents)for(const type of ['touchstart','touchend','touchcancel'])
+ document.addEventListener(type,touchInput,{capture:true,passive:false})
+for(let id of controls){
  let button=$(id)
  button.onpointerdown=e=>{
- e.preventDefault();if(paused)return
- button.setPointerCapture(e.pointerId);pointers.set(e.pointerId,id);refresh();soundOn()
+ if((touchEvents&&e.pointerType==='touch')||paused||garage||!ready)return
+ e.preventDefault()
+ pointers.set(e.pointerId,id)
+ if(button.hasPointerCapture?.(e.pointerId)===false)button.setPointerCapture(e.pointerId)
+ refresh();soundOn()
  }
- button.onlostpointercapture=button.onpointercancel=button.onpointerup=e=>{pointers.delete(e.pointerId);refresh()}
+ button.onlostpointercapture=e=>{if(pointers.get(e.pointerId)===id)releasePointer(e)}
 }
+function releasePointer(e){if(pointers.delete(e.pointerId))refresh()}
+for(const type of ['pointerup','pointercancel'])window.addEventListener(type,releasePointer,true)
 window.onkeydown=e=>{
  if(!ready||garage)return
  if(e.code in keymap)e.preventDefault()
@@ -167,7 +195,7 @@ document.onfullscreenchange=()=>$('full').textContent=document.fullscreenElement
 $('flip').onclick=()=>$('stage').classList.toggle('flipped')
 window.oncontextmenu=e=>e.preventDefault()
 window.onblur=()=>{hush();clearKeys();if(started||audio)pause(true)}
-window.addEventListener('pagehide',save)
+window.addEventListener('pagehide',()=>{clearKeys();save()})
 document.onvisibilitychange=()=>{if(document.hidden){pause(true);audio?.suspend()}}
 for(let i=0;i<18;i++){let bar=document.createElement('i');if(i>13)bar.className='hot';$('rpm').append(bar)}
 function drive(dt){
@@ -181,7 +209,7 @@ function drive(dt){
  let f=fleet[s.car]
  let gas=+!!keys.gas,brake=+!!keys.brake,steer=+!!keys.right-+!!keys.left,hand=!!keys.hand
  s.cooldown=Math.max(0,s.cooldown-dt)
- s.boosting=!!keys.nitro&&!brake&&!hand&&s.speed>=0&&s.fuel>0&&s.cooldown<=0&&!s.inFlight&&(!s.rig||s.rig.load>.05)
+ s.boosting=!!keys.nitro&&!brake&&s.speed>=0&&s.fuel>0&&s.cooldown<=0&&!s.inFlight&&(!s.rig||s.rig.load>.05)
  if(s.boosting){
  gas=1;s.fuel=Math.max(0,s.fuel-dt/3)
  if(s.fuel<=0)s.cooldown=2.3

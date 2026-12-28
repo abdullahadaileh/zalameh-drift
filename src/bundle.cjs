@@ -1,5 +1,5 @@
 const fs=require('fs'),esbuild=require('esbuild'),zip=require('fflate')
-const modules=fs.existsSync('node_modules')?'node_modules/':'../node_modules/',out=fs.existsSync('node_modules')?'outputs/':'../../outputs/',fname='زلمة درفت 10.html'
+const modules=require('path').resolve(require.resolve('three'),'../../..')+'/',out='outputs/',fname='زلمة درفت 11.html'
 function build(extra=''){
 let main=fs.readFileSync('main.js','utf8')
 if(extra)main=main.replace('requestAnimationFrame(frame)\n}', 'requestAnimationFrame(frame)\n}').replace('last=performance.now();requestAnimationFrame(frame)','last=performance.now();')+'\n'+extra
@@ -17,7 +17,7 @@ for(let i=0;i<7;i++)files['sprite'+i+'.webp']=fs.readFileSync('sprite'+i+'.webp'
 fs.mkdirSync('dist',{recursive:true});for(let [file,bytes] of Object.entries(files))fs.writeFileSync('dist/'+file,bytes)
 let bytes=zip.zipSync(files,{level:9})
 if(bytes.length>8000000||files['index.html'].length>1000000)throw Error('Size')
-fs.writeFileSync(out+'Zalameh-Drift-WebLens-v10.zip',bytes)
+fs.writeFileSync(out+'Zalameh-Drift-WebLens-v11.zip',bytes)
 console.log('web lens',bytes.length,'index',files['index.html'].length)
 }
 if(require.main===module)build()

@@ -26,15 +26,26 @@ button svg{width:54%;height:54%;position:absolute;top:23%;left:23%;stroke:curren
 #actions button{width:clamp(43px,4vmax,74px);aspect-ratio:1;border-radius:50%;background:#09142780}
 @media(hover:hover){button:hover,#actions button:hover{background-color:#68779488;border-color:white}}
 button:active,button.on,#actions button:active{background:#ffd332cf;color:#151925;transform:scale(.95);border-color:#ffe991}
-#steer,#pedals{bottom:1.5vmin;--s:clamp(72px,min(8.2vmax,15vmin),154px)}
-#steer button{width:var(--s);height:calc(var(--s)*.87);border-radius:21%}
+#steer,#pedals{bottom:1.5vmin;--s:clamp(64px,min(10vmax,19vmin),160px);gap:clamp(9px,1.3vmax,20px);-webkit-touch-callout:none}
+#steer{left:0}
+#pedals{display:grid;grid-template-areas:"nitro hand" "brake gas";grid-template-columns:calc(var(--s)*1.25) calc(var(--s)*.8);justify-items:center;align-items:end}
+#pedals #brake{grid-area:brake;justify-self:end;width:calc(var(--s)*.9);height:calc(var(--s)*1.02)}
+#steer button>*,#pedals button>*{pointer-events:none}
+#steer button,#pedals button{transition:none}
+#pedals #gas{grid-area:gas}
+#pedals #nitro{grid-area:nitro}
+#pedals #hand{grid-area:hand}
+#steer button.on,#pedals #hand.on,#pedals #brake.on{background:#ffd332;color:#151925;border-color:#ffe991}
+#pedals #nitro.on{border-color:#d4fbff;box-shadow:0 0 14px #00d4ff99}
+#pedals #hand kbd,#pedals #nitro kbd{top:auto;bottom:calc(100% + 4px)}
+#steer button{width:calc(var(--s)*1.12);height:calc(var(--s)*.98);border-radius:21%}
 #steer svg{stroke-width:3.4}
-#pedals button{width:calc(var(--s)*.7);height:calc(var(--s)*.9);border-radius:14px;transform:skew(-6deg)}
+#pedals button{width:calc(var(--s)*.8);height:calc(var(--s)*.9);border-radius:14px;transform:skew(-6deg)}
 #pedals #gas{height:calc(var(--s)*1.25);border-color:#ffdf6abf;color:var(--gold);background:linear-gradient(#ffdd4d30,#ffbd0330)}
 #gas.on,#pedals #gas:active{background:#ffd343!important;color:#30250d!important}
 .ribs{height:68%;width:48%;position:absolute;top:16%;left:26%;display:flex;justify-content:space-between}
 .ribs i{background:currentColor;width:14%;border-radius:8px;opacity:.95}
-#pedals #hand{border-radius:50%;height:calc(var(--s)*.74);width:calc(var(--s)*.74);transform:none;margin-right:.7vmax}
+#pedals #hand{border-radius:50%;height:calc(var(--s)*.8);width:calc(var(--s)*.8);transform:none}
 kbd{position:absolute;top:calc(100% + 4px);width:100%;font:11px Bold;color:#fff9;text-align:center;letter-spacing:.1em}
 #speedbox{bottom:.8vmin;width:clamp(172px,17vmax,340px)}
 .speedline{display:flex;justify-content:center;align-items:center;gap:10px;font:clamp(60px,min(6.7vmax,11vmin),126px)/.95 Race}
@@ -58,7 +69,7 @@ h1{font:clamp(38px,7vmin,68px)/1 Race;margin:0 0 14px}
 #load{background:#091223;z-index:3}
 #load .label{margin-top:24px}
 @media (pointer:coarse),(max-height:560px){kbd,#desk{display:none}}
-@media (max-height:560px),(max-width:560px){#steer,#pedals{--s:clamp(58px,16vmin,93px)}#speedbox{width:144px}.speedline{font-size:47px}#chain{top:17%}.loc{margin-top:5px}.num{font-size:30px}.panel p{margin:6px 0;font-size:13px}.panel .row{margin-top:10px}}
+@media (max-height:560px),(max-width:560px){#speedbox{width:144px}.speedline{font-size:47px}#chain{top:17%}.loc{margin-top:5px}.num{font-size:30px}.panel p{margin:6px 0;font-size:13px}.panel .row{margin-top:10px}}
 @media (max-width:700px) and (max-height:700px){.logo{font-size:21px}.loc,.label{font-size:9px}.loc{gap:6px}#actions{gap:5px}#actions button{width:38px}.num{font-size:29px}#speedbox{width:124px}.speedline{font-size:42px;gap:6px}.unit{font-size:8px}}
 @font-face{font-family:Kufi;src:url(data:font/woff2;base64,@font(cairo-arabic-800-normal))}
 @font-face{font-family:KufiHeavy;src:url(data:font/woff2;base64,@font(cairo-arabic-1000-normal))}
@@ -116,12 +127,12 @@ h1{font:clamp(30px,5vmin,50px)/1.45 KufiHeavy;margin:0}
 #mission>div:first-child{gap:10px}
 #status{font-size:12px}
 #progress,#pretitle{font-size:12px}
-#steer,#pedals{--s:clamp(57px,17vmin,86px)}
+#steer,#pedals{--s:clamp(62px,min(11.6vmax,19vmin),100px)}
 }
 @media(max-width:360px),(max-height:360px){
 #levelList button{flex-direction:column;justify-content:center;gap:0;line-height:1.25}
 .panel .row,#levelList{margin-top:4px}.panel p{margin:2px}
-#steer,#pedals{--s:56px}
+#steer,#pedals{--s:clamp(56px,min(11.6vmax,19vmin),64px)}
 #speedbox{width:100px}.speedline{font-size:37px;gap:4px}
 }
 
@@ -165,7 +176,7 @@ h1{font:clamp(30px,5vmin,50px)/1.45 KufiHeavy;margin:0}
 #maps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}#maps button{font-size:clamp(10px,1.4vmax,13px)}
 @media(min-width:561px) and (min-height:561px){#levelList{grid-template-columns:repeat(2,1fr)}}
 @media(max-height:560px),(max-width:560px){#levelList button:last-child{grid-column:1/-1;min-height:28px;flex-direction:row;gap:8px;justify-content:center}#mapLabel{margin-top:3px}#levelList button{min-height:34px}}
-#pedals #nitro{position:absolute;bottom:calc(var(--s)*1.24);left:0;width:calc(var(--s)*1.36);height:calc(var(--s)*.74);min-height:42px;border:1.4px solid #77eaff;border-radius:11px;background:linear-gradient(143deg,#064566ed,#062039da);color:#d8faff;box-shadow:inset 0 1px 9px #5ddcff53,0 3px 9px #0005;transform:skew(-6deg);font:clamp(12px,1.38vmax,22px)/1.2 Kufi}
+#pedals #nitro{width:calc(var(--s)*1.25);height:calc(var(--s)*.8);min-height:42px;border:1.4px solid #77eaff;border-radius:11px;background:linear-gradient(143deg,#064566ed,#062039da);color:#d8faff;box-shadow:inset 0 1px 9px #5ddcff53,0 3px 9px #0005;transform:skew(-6deg);font:clamp(12px,1.38vmax,22px)/1.2 Kufi}
 .boostlabel{display:flex;align-items:center;justify-content:center;gap:.36em;transform:skew(6deg)}
 #nitro svg{width:.95em;height:1.08em;position:static;fill:#75efff;stroke:none}
 .tank{width:calc(var(--s)*1.03);height:clamp(4px,.57vmax,8px);background:#689bb953;border-radius:2px;margin-top:.35em;overflow:hidden}
@@ -173,7 +184,8 @@ h1{font:clamp(30px,5vmin,50px)/1.45 KufiHeavy;margin:0}
 #pedals #nitro.live{background:#26dafe;color:#032136;box-shadow:0 0 21px #00d4ffb8}
 #nitro.live svg{fill:currentColor}#nitro.live .tank i{background:#082a4a}
 #pedals #nitro.empty{border-color:#8ca7b1;color:#97bcca;background:#102037d9}
-@media(max-width:365px),(max-height:365px){#pedals #nitro{bottom:calc(var(--s)*1.12)}}
+@media(max-aspect-ratio:4/3) and (min-aspect-ratio:3/4){#steer,#pedals{--s:clamp(44px,11vmax,130px)}#speedbox{max-width:30vmax}}
+@media(max-width:295px),(max-height:295px){#steer,#pedals{--s:clamp(42px,17vmin,52px);gap:7px}#pedals #nitro{font-size:10px}}
 #cars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35em}
 #cars button{min-height:clamp(26px,8vmin,52px);font-size:.92em;padding:.12em}
 #cars button:nth-child(5){grid-column:span 2}
